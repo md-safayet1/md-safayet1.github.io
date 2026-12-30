@@ -5,34 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ক্যাপশন বানাও</title>
 <style>
-body{font-family:sans-serif;max-width:420px;margin:auto;padding:16px;text-align:center}
-input,textarea,select,button{width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font-size:16px}
-input[type=color]{height:46px}
-canvas{max-width:100%}
-button{background:#d4537e;color:#fff;border:0;border-radius:30px}
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:linear-gradient(135deg,#fde4ec,#e8e4fd);min-height:100vh;color:#333}
+.wrap{max-width:440px;margin:auto;padding:16px}
+h1{text-align:center;color:#d4537e;margin:10px 0 4px}
+.sub{text-align:center;font-size:14px;color:#777;margin-bottom:14px}
+.card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);margin-bottom:12px}
+label{display:block;font-size:14px;margin-top:8px;text-align:left}
+input,textarea,select,button{width:100%;margin:6px 0;padding:10px;font-size:16px;border:1px solid #ddd;border-radius:10px}
+input[type=color]{height:46px;padding:2px}
+input[type=range]{padding:0}
+canvas{max-width:100%;border-radius:12px;display:block;margin:8px auto}
+button{background:#d4537e;color:#fff;border:0;border-radius:30px;font-weight:bold}
+button.alt{background:#7b61d9}
+.row{display:flex;gap:8px}
+.foot{text-align:center;font-size:12px;color:#888;margin:14px 0}
 </style>
 </head>
 <body>
-<h2>ক্যাপশন বানাও</h2>
-<label>ছবি বেছে নিন<input type="file" id="f" accept="image/*"></label>
+<div class="wrap">
+<h1>ক্যাপশন বানাও</h1>
+<div class="sub">ছবি দিন, ক্যাপশন লিখুন, ডাউনলোড করুন</div>
+
+<div class="card">
+<input type="file" id="f" accept="image/*">
 <canvas id="c"></canvas>
+<button class="alt" id="b">✨ সুন্দর করুন</button>
+<button class="alt" id="r">↺ আগের মতো করুন</button>
+</div>
+
+<div class="card">
 <textarea id="t" placeholder="ক্যাপশন লিখুন"></textarea>
 <label>লেখার আকার<input type="range" id="s" min="3" max="15" value="7"></label>
-<label>লেখার রং<input type="color" id="tc" value="#ffffff"></label>
-<label>পেছনের রং<input type="color" id="bc" value="#d4537e"></label>
+<div class="row">
+<label style="flex:1">লেখার রং<input type="color" id="tc" value="#ffffff"></label>
+<label style="flex:1">পেছনের রং<input type="color" id="bc" value="#d4537e"></label>
+</div>
+<label>জায়গা
 <select id="p">
 <option value="1">নিচে</option>
 <option value="0.5">মাঝে</option>
 <option value="0">উপরে</option>
-</select>
+</select></label>
 <button id="d">ছবি ডাউনলোড করুন</button>
+</div>
+
+<div class="foot">মোট ভিজিটর: <img src="https://visitor-badge.laobi.icu/badge?page_id=md-safayet1.github.io" alt="" style="vertical-align:middle"></div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
 const c=$('c'),x=c.getContext('2d'),img=new Image();
+let enhanced=false;
 function draw(){
   if(!img.width)return;
   c.width=img.width; c.height=img.height;
+  x.filter=enhanced?'brightness(1.1) contrast(1.15) saturate(1.2)':'none';
   x.drawImage(img,0,0);
+  x.filter='none';
   const text=$('t').value.trim();
   if(!text)return;
   const size=c.width*$('s').value/100;
@@ -57,8 +87,10 @@ function draw(){
   lines.forEach((l,i)=>x.fillText(l,c.width/2,y+size*(1+i*1.4)));
 }
 img.onload=draw;
-$('f').onchange=e=>{if(e.target.files[0])img.src=URL.createObjectURL(e.target.files[0])};
+$('f').onchange=e=>{if(e.target.files[0]){enhanced=false;img.src=URL.createObjectURL(e.target.files[0])}};
 ['t','s','tc','bc','p'].forEach(id=>$(id).oninput=draw);
+$('b').onclick=()=>{if(!img.width)return alert('আগে ছবি বেছে নিন');enhanced=true;draw()};
+$('r').onclick=()=>{enhanced=false;draw()};
 $('d').onclick=()=>{
   if(!img.width)return alert('আগে ছবি বেছে নিন');
   const a=document.createElement('a');
