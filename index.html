@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ক্যাপশন বানাও</title>
+<style>
+body{font-family:sans-serif;max-width:420px;margin:auto;padding:16px;text-align:center}
+input,textarea,select,button{width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font-size:16px}
+input[type=color]{height:46px}
+canvas{max-width:100%}
+button{background:#d4537e;color:#fff;border:0;border-radius:30px}
+</style>
+</head>
+<body>
+<h2>ক্যাপশন বানাও</h2>
+<label>ছবি বেছে নিন<input type="file" id="f" accept="image/*"></label>
+<canvas id="c"></canvas>
+<textarea id="t" placeholder="ক্যাপশন লিখুন"></textarea>
+<label>লেখার আকার<input type="range" id="s" min="3" max="15" value="7"></label>
+<label>লেখার রং<input type="color" id="tc" value="#ffffff"></label>
+<label>পেছনের রং<input type="color" id="bc" value="#d4537e"></label>
+<select id="p">
+<option value="1">নিচে</option>
+<option value="0.5">মাঝে</option>
+<option value="0">উপরে</option>
+</select>
+<button id="d">ছবি ডাউনলোড করুন</button>
+<script>
+const $=id=>document.getElementById(id);
+const c=$('c'),x=c.getContext('2d'),img=new Image();
+function draw(){
+  if(!img.width)return;
+  c.width=img.width; c.height=img.height;
+  x.drawImage(img,0,0);
+  const text=$('t').value.trim();
+  if(!text)return;
+  const size=c.width*$('s').value/100;
+  x.font='bold '+size+'px sans-serif';
+  const lines=[];
+  text.split('\n').forEach(row=>{
+    let line='';
+    row.split(' ').forEach(w=>{
+      const test=line?line+' '+w:w;
+      if(line && x.measureText(test).width>c.width*0.9){lines.push(line);line=w}
+      else line=test;
+    });
+    lines.push(line);
+  });
+  const h=lines.length*size*1.4+size*0.6;
+  const y=(c.height-h)*$('p').value;
+  x.fillStyle=$('bc').value;
+  x.fillRect(0,y,c.width,h);
+  x.fillStyle=$('tc').value;
+  x.textAlign='center';
+  x.textBaseline='middle';
+  lines.forEach((l,i)=>x.fillText(l,c.width/2,y+size*(1+i*1.4)));
+}
+img.onload=draw;
+$('f').onchange=e=>{if(e.target.files[0])img.src=URL.createObjectURL(e.target.files[0])};
+['t','s','tc','bc','p'].forEach(id=>$(id).oninput=draw);
+$('d').onclick=()=>{
+  if(!img.width)return alert('আগে ছবি বেছে নিন');
+  const a=document.createElement('a');
+  a.download='caption.png';
+  a.href=c.toDataURL();
+  a.click();
+};
+</script>
+</body>
+</html>
